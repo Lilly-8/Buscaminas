@@ -1,0 +1,178 @@
+@import "@fontsource-variable/nunito";
+@import "tailwindcss";
+
+/* Tipografía redondeada y amable, en la línea de Mini Metro / Monument Valley. */
+@theme {
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Modo claro: las utilidades de Tailwind v4 compilan a var(--color-*),
+ * así que basta con remapear la paleta bajo html.light y todo el diseño
+ * se invierte sin tocar un solo componente.
+ */
+html.light {
+  /* Grises invertidos: lo que era fondo pasa a ser tinta y viceversa. */
+  --color-slate-950: #f8fafc;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-600: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-400: #475569;
+  --color-slate-300: #334155;
+  --color-slate-200: #1e293b;
+  --color-slate-100: #0f172a;
+  --color-slate-50: #020617;
+
+  /* Estructurales: los anillos "white/5" pasan a líneas oscuras finas,
+     y las sombras negras se suavizan sobre fondo claro. */
+  --color-white: #0f172a;
+  --color-black: #475569;
+
+  /* Acentos pastel → tonos saturados con contraste sobre claro. */
+  --color-sky-300: #0284c7;
+  --color-sky-400: #0ea5e9;
+  --color-sky-500: #0369a1;
+  --color-violet-300: #7c3aed;
+  --color-emerald-300: #059669;
+  --color-emerald-400: #10b981;
+  --color-rose-300: #e11d48;
+  --color-rose-400: #be123c;
+  --color-amber-300: #d97706;
+  --color-amber-400: #b45309;
+  --color-amber-500: #92400e;
+  --color-teal-300: #0d9488;
+  --color-fuchsia-300: #c026d3;
+}
+
+/* Comportamiento de app nativa dentro del WebView de Capacitor:
+   sin rebote de scroll, sin flash azul al tocar y sin menú de
+   selección de texto al mantener pulsada una casilla. */
+html,
+body {
+  overscroll-behavior: none;
+  /* Cubre las safe areas; sigue al tema vía la variable de paleta. */
+  background-color: var(--color-slate-950);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Pop suave al revelar el contenido de una casilla. */
+@keyframes cell-reveal {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@utility animate-cell-reveal {
+  animation: cell-reveal 200ms ease-out both;
+}
+
+/* Entrada lateral suave de las tarjetas del tutor. */
+@keyframes panel-in {
+  from {
+    transform: translateX(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@utility animate-panel-in {
+  animation: panel-in 250ms ease-out both;
+}
+
+/* Entrada desde abajo del banner del tutor (zona de pulgares). */
+@keyframes slide-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@utility animate-slide-up {
+  animation: slide-up 250ms ease-out both;
+}
+
+/* Pulso sutil sobre las casillas resaltadas por una pista. */
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@utility animate-hint-pulse {
+  animation: hint-pulse 1.5s ease-in-out infinite;
+}
+
+/* BottomSheet: telón y hoja que emerge desde el borde inferior. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 200ms ease-out both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@utility animate-sheet-up {
+  animation: sheet-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Temblor del tablero al pisar una mina. */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-5px);
+  }
+  35% {
+    transform: translateX(4px);
+  }
+  55% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@utility animate-shake {
+  animation: shake 450ms ease-out both;
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover para dibujar bajo el notch; sin zoom de usuario
+         para que se comporte como app nativa dentro de Capacitor. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Minesweeper Academy</title>
+    <!-- Aplica el tema guardado antes del primer pintado (evita el flash). -->
+    <script>
+      try {
+        if (localStorage.getItem("minesweeper-academy-theme") === "light") {
+          document.documentElement.classList.add("light");
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", "#f8fafc");
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
