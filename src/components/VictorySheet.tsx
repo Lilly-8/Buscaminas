@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import type { Level } from "../game/levels";
+import type { Replay } from "../game/replay";
 import { BottomSheet } from "./BottomSheet";
+import { ReplayViewer } from "./ReplayViewer";
 
 interface VictorySheetProps {
   open: boolean;
@@ -8,6 +11,10 @@ interface VictorySheetProps {
   isRecord: boolean;
   /** Mejor tiempo del nivel tras esta victoria. */
   bestTime: number | null;
+  /** Marca que había antes de esta partida, para recordarla al batirla. */
+  previousBest: number | null;
+  /** Grabación de la partida ganada, para repasarla jugada a jugada. */
+  replay: Replay | null;
   /** Siguiente nivel jugable, si existe y está desbloqueado. */
   nextLevel: Level | null;
   onNextLevel: (level: Level) => void;
@@ -28,11 +35,19 @@ export function VictorySheet({
   seconds,
   isRecord,
   bestTime,
+  previousBest,
+  replay,
   nextLevel,
   onNextLevel,
   onReplay,
   onClose,
 }: VictorySheetProps) {
+  // El repaso arranca plegado en cada nueva victoria.
+  const [showReplay, setShowReplay] = useState(false);
+  useEffect(() => {
+    setShowReplay(false);
+  }, [replay]);
+
   return (
     <BottomSheet open={open} onClose={onClose}>
       <div className="flex flex-col gap-4">
@@ -54,14 +69,38 @@ export function VictorySheet({
           <span className="font-mono text-4xl tabular-nums text-slate-100">
             {formatTime(seconds)}
           </span>
+          {/* El récord destronado, en pequeño bajo el nuevo. */}
+          {isRecord && previousBest !== null && (
+            <span className="text-sm text-slate-400">
+              Récord anterior:{" "}
+              <span className="font-mono tabular-nums line-through">
+                {formatTime(previousBest)}
+              </span>
+            </span>
+          )}
           <span className="text-xs text-slate-500">
-            {bestTime !== null && !isRecord
-              ? `Tu mejor tiempo sigue siendo ${formatTime(bestTime)}`
-              : "Mejor tiempo del nivel"}
-            {" · "}
+            {!isRecord && bestTime !== null
+              ? `Tu mejor tiempo sigue siendo ${formatTime(bestTime)} · `
+              : isRecord && previousBest === null
+                ? "Mejor tiempo del nivel · "
+                : ""}
             <span className="text-amber-300">+50 pts de academia</span>
           </span>
         </div>
+
+        {replay && replay.moves.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => setShowReplay((s) => !s)}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm text-slate-400 ring-1 ring-white/10 transition-all duration-200 hover:bg-slate-800/60 hover:text-slate-200 active:scale-[0.98]"
+            >
+              Repasar la partida
+              <span className="text-xs">{showReplay ? "▲" : "▼"}</span>
+            </button>
+            {showReplay && <ReplayViewer replay={replay} />}
+          </div>
+        )}
 
         <div className="mt-1 flex flex-col gap-2">
           {nextLevel && (

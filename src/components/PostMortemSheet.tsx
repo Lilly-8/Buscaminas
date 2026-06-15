@@ -1,8 +1,13 @@
+import { useEffect, useState } from "react";
+import type { Replay } from "../game/replay";
 import type { LossVerdict, PostMortem } from "../game/tutor";
 import { BottomSheet } from "./BottomSheet";
+import { ReplayViewer } from "./ReplayViewer";
 
 interface PostMortemSheetProps {
   postMortem: PostMortem | null;
+  /** Grabación de la partida perdida, para repasarla jugada a jugada. */
+  replay: Replay | null;
   open: boolean;
   /** Cierra la hoja dejando el tablero congelado para examinarlo. */
   onClose: () => void;
@@ -31,10 +36,17 @@ const VERDICT_META: Record<LossVerdict, { label: string; chip: string }> = {
 /** Análisis matemático de la derrota, presentado como hoja inferior. */
 export function PostMortemSheet({
   postMortem,
+  replay,
   open,
   onClose,
   onReset,
 }: PostMortemSheetProps) {
+  // El repaso arranca plegado en cada nueva derrota.
+  const [showReplay, setShowReplay] = useState(false);
+  useEffect(() => {
+    setShowReplay(false);
+  }, [postMortem]);
+
   if (!postMortem) return null;
   const verdict = VERDICT_META[postMortem.verdict];
 
@@ -62,6 +74,20 @@ export function PostMortemSheet({
             ? "Dato extra: en ese momento existía al menos una jugada 100 % deducible en otra zona del tablero."
             : "Eso sí: no había ninguna jugada 100 % segura disponible. A veces, arriesgar es lo correcto."}
         </p>
+
+        {replay && replay.moves.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => setShowReplay((s) => !s)}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm text-slate-400 ring-1 ring-white/10 transition-all duration-200 hover:bg-slate-800/60 hover:text-slate-200 active:scale-[0.98]"
+            >
+              Repasar la partida
+              <span className="text-xs">{showReplay ? "▲" : "▼"}</span>
+            </button>
+            {showReplay && <ReplayViewer replay={replay} />}
+          </div>
+        )}
 
         <div className="mt-1 flex flex-col gap-2">
           <button

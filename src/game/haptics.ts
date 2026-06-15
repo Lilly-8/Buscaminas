@@ -3,7 +3,16 @@
  * sin mirar. navigator.vibrate funciona en el WebView de Android;
  * en iOS no existe y el try/catch lo hace inofensivo.
  */
+
+// Interruptor global, sincronizado con el ajuste "Vibración".
+let enabled = true;
+
+export function setHapticsEnabled(value: boolean): void {
+  enabled = value;
+}
+
 function vibrate(pattern: number | number[]): void {
+  if (!enabled) return;
   try {
     navigator.vibrate?.(pattern);
   } catch {
@@ -14,8 +23,8 @@ function vibrate(pattern: number | number[]): void {
 /** Tick casi imperceptible al revelar una casilla. */
 export const hapticTick = () => vibrate(8);
 
-/** Pulso claro al poner o quitar una bandera. */
-export const hapticFlag = () => vibrate(35);
+/** Pulso doble al poner o quitar bandera: distinguible del tick a ciegas. */
+export const hapticFlag = () => vibrate([30, 40, 30]);
 
 /** Golpe doble y contundente al pisar una mina. */
 export const hapticExplosion = () => vibrate([90, 60, 180]);

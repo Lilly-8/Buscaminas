@@ -4,6 +4,16 @@ node_modules/
 # Build
 dist/
 
+# Android / Capacitor (artefactos de build y rutas locales)
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
 # Logs
 *.log
 pnpm-debug.log*

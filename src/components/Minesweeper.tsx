@@ -10,6 +10,7 @@ import {
 import { loadSavedGame, type SavedGame } from "../game/saveGame";
 import type { Pos } from "../game/tutor";
 import { useMinesweeper } from "../game/useMinesweeper";
+import { useWakeLock } from "../game/useWakeLock";
 import { Board } from "./Board";
 import type { CellHighlight } from "./Cell";
 import { HintFab } from "./HintFab";
@@ -90,6 +91,7 @@ export function Minesweeper() {
     wave,
     hint,
     postMortem,
+    replay,
     reveal,
     flag,
     chord,
@@ -100,6 +102,9 @@ export function Minesweeper() {
     screen === "menu",
     savedGame && savedGame.levelId === initialLevel.id ? savedGame : null,
   );
+
+  // Mientras hay partida en curso, la pantalla no se apaga sola.
+  useWakeLock(status === "playing");
 
   const selectLevel = useCallback((l: Level) => {
     setLevel(l);
@@ -253,6 +258,10 @@ export function Minesweeper() {
       <div className="flex items-center gap-3">
         <StatPill label="⚑" value={minesLeft.toString()} />
         <StatPill label="Tiempo" value={formatTime(seconds)} />
+        {/* Modo fantasma: la mejor marca del nivel siempre a la vista. */}
+        {stats.bestTimes[level.id] !== undefined && (
+          <StatPill label="Mejor" value={formatTime(stats.bestTimes[level.id])} />
+        )}
       </div>
 
       {/* El temblor se dispara una vez al pasar a "lost". */}
@@ -329,6 +338,7 @@ export function Minesweeper() {
 
       <PostMortemSheet
         postMortem={postMortem}
+        replay={replay}
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onReset={reset}
@@ -339,6 +349,8 @@ export function Minesweeper() {
         seconds={seconds}
         isRecord={isRecord}
         bestTime={stats.bestTimes[level.id] ?? null}
+        previousBest={prevBest.current}
+        replay={replay}
         nextLevel={nextPlayable}
         onNextLevel={selectLevel}
         onReplay={reset}

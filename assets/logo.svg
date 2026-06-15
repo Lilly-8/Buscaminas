@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#fda4af" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fda4af" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fondo redondeado, modo oscuro -->
+  <rect width="1024" height="1024" rx="226" fill="url(#bg)"/>
+  <rect x="14" y="14" width="996" height="996" rx="212" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="8"/>
+
+  <!-- Halo suave tras la mina -->
+  <circle cx="512" cy="430" r="330" fill="url(#glow)"/>
+
+  <!-- Mina pastel: esfera con púas redondeadas -->
+  <g stroke="#fda4af" stroke-width="44" stroke-linecap="round">
+    <line x1="512" y1="180" x2="512" y2="250"/>
+    <line x1="512" y1="610" x2="512" y2="680"/>
+    <line x1="262" y1="430" x2="332" y2="430"/>
+    <line x1="692" y1="430" x2="762" y2="430"/>
+    <line x1="342" y1="260" x2="390" y2="308"/>
+    <line x1="634" y1="552" x2="682" y2="600"/>
+    <line x1="682" y1="260" x2="634" y2="308"/>
+    <line x1="390" y1="552" x2="342" y2="600"/>
+  </g>
+  <circle cx="512" cy="430" r="190" fill="#fda4af"/>
+  <circle cx="512" cy="430" r="190" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6"/>
+  <!-- Brillo de la esfera -->
+  <circle cx="448" cy="368" r="52" fill="#ffffff" fill-opacity="0.5"/>
+
+  <!-- Birrete de academia sobre la mina -->
+  <g>
+    <polygon points="512,118 700,196 512,274 324,196" fill="url(#accent)"/>
+    <rect x="478" y="226" width="68" height="14" rx="7" fill="url(#accent)"/>
+    <line x1="664" y1="212" x2="664" y2="300" stroke="#c4b5fd" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="664" cy="316" r="20" fill="#c4b5fd"/>
+  </g>
+
+  <!-- Fila de casillas con números pastel -->
+  <g font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="700" text-anchor="middle">
+    <rect x="217" y="744" width="170" height="170" rx="38" fill="#1e293b"/>
+    <text x="302" y="864" fill="#7dd3fc">1</text>
+    <rect x="427" y="744" width="170" height="170" rx="38" fill="#1e293b"/>
+    <text x="512" y="864" fill="#6ee7b7">2</text>
+    <rect x="637" y="744" width="170" height="170" rx="38" fill="#1e293b"/>
+    <text x="722" y="864" fill="#fcd34d">⚑</text>
+  </g>
+</svg>

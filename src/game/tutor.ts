@@ -41,6 +41,98 @@ function combinations(n: number, k: number): number {
 const toPos = (cell: CellState): Pos => ({ row: cell.row, col: cell.col });
 
 // ---------------------------------------------------------------------------
+// Solucionador lógico
+// ---------------------------------------------------------------------------
+
+/**
+ * Revelado en cascada que muta el tablero (debe ser una copia privada).
+ * Versión ligera de engine.revealCell para simular partidas sin clonar
+ * el tablero en cada paso.
+ */
+function revealInPlace(board: Board, row: number, col: number): void {
+  let frontier: CellState[] = [board[row][col]];
+  while (frontier.length > 0) {
+    const following: CellState[] = [];
+    for (const cell of frontier) {
+      if (cell.isRevealed || cell.isFlagged) continue;
+      cell.isRevealed = true;
+      if (cell.adjacentMines === 0 && !cell.isMine) {
+        for (const neighbor of neighborsOf(board, cell.row, cell.col)) {
+          if (!neighbor.isRevealed && !neighbor.isFlagged) {
+            following.push(neighbor);
+          }
+        }
+      }
+    }
+    frontier = following;
+  }
+}
+
+/**
+ * ¿Se puede limpiar el tablero desde este primer clic usando solo lógica?
+ * Simula a un jugador perfecto que aplica tres familias de deducción:
+ * números satisfechos/saturados, subconjuntos entre números vecinos
+ * (el 1-2-1 y compañía) y el recuento global de minas restantes.
+ */
+export function isSolvableWithoutGuessing(
+  board: Board,
+  row: number,
+  col: number,
+): boolean {
+  const sim = board.map((r) => r.map((cell) => ({ ...cell })));
+  const totalMines = sim.flat().filter((cell) => cell.isMine).length;
+  revealInPlace(sim, row, col);
+
+  for (;;) {
+    if (sim.flat().every((cell) => cell.isMine || cell.isRevealed)) {
+      return true;
+    }
+
+    const safes = new Set<CellState>();
+    const mines = new Set<CellState>();
+    const constraints = constraintsOf(sim);
+
+    for (const c of constraints) {
+      if (c.remaining === 0) for (const h of c.hidden) safes.add(h);
+      else if (c.remaining === c.hidden.length) {
+        for (const h of c.hidden) mines.add(h);
+      }
+    }
+
+    // Subconjuntos: si las ocultas de A caben dentro de las de B, las
+    // minas que B pide de más viven forzosamente en la diferencia B \ A.
+    for (const a of constraints) {
+      for (const b of constraints) {
+        if (a === b || a.hidden.length >= b.hidden.length) continue;
+        if (!a.hidden.every((h) => b.hidden.includes(h))) continue;
+        const diff = b.hidden.filter((h) => !a.hidden.includes(h));
+        const extra = b.remaining - a.remaining;
+        if (extra === 0) for (const h of diff) safes.add(h);
+        else if (extra === diff.length) for (const h of diff) mines.add(h);
+      }
+    }
+
+    // Recuento global: con todas las minas localizadas (o solo minas por
+    // descubrir), el resto del tablero se decide sin mirar ningún número.
+    const flagged = sim.flat().filter((cell) => cell.isFlagged).length;
+    const hidden = sim
+      .flat()
+      .filter((cell) => !cell.isRevealed && !cell.isFlagged);
+    const minesLeft = totalMines - flagged;
+    if (minesLeft === 0) for (const h of hidden) safes.add(h);
+    else if (minesLeft === hidden.length) for (const h of hidden) mines.add(h);
+
+    // Sin deducciones nuevas: solo quedaría adivinar.
+    if (safes.size === 0 && mines.size === 0) return false;
+
+    for (const cell of mines) cell.isFlagged = true;
+    for (const cell of safes) {
+      if (!cell.isFlagged) revealInPlace(sim, cell.row, cell.col);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Pistas inteligentes
 // ---------------------------------------------------------------------------
 

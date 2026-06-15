@@ -1,9 +1,12 @@
+import type { Move } from "./replay";
 import type { Board } from "./types";
 
 export interface SavedGame {
   levelId: string;
   board: Board;
   seconds: number;
+  /** Jugadas de la partida, para que el replay sobreviva al guardado. */
+  moves?: Move[];
 }
 
 const STORAGE_KEY = "minesweeper-academy-game";

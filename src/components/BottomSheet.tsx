@@ -24,7 +24,7 @@ export function BottomSheet({ open, onClose, children }: BottomSheetProps) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-md animate-sheet-up rounded-t-3xl bg-slate-900 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl shadow-black/60 ring-1 ring-white/10"
+        className="relative max-h-[88vh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl bg-slate-900 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl shadow-black/60 ring-1 ring-white/10"
       >
         <div className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-slate-700" />
         {children}
